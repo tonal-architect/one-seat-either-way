@@ -1,0 +1,408 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hyphens]{url}
+\usepackage{hyperref}
+\hypersetup{pdftitle={One seat either way: rounding and its limits in matching with couples},pdfauthor={Michael Bushko}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{conj}[theorem]{Conjecture}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\renewcommand{\paragraph}[1]{\par\smallskip\noindent\textbf{#1}\enspace\ignorespaces}
+\setlength{\emergencystretch}{2em}
+
+\title[One seat either way]{One seat either way: rounding and its limits in matching with couples}
+\author{Michael Bushko}
+\address{Independent researcher, Pennsylvania, USA}
+\subjclass[2020]{Primary 91B68; Secondary 90C27, 05C70}
+\keywords{stable matching, couples, hospitals/residents problem, near-feasible matching, Scarf's lemma, iterative rounding}
+\date{December 17, 2026. Version 1.0, \url{https://doi.org/10.5281/zenodo.25320511}}
+
+\begin{document}
+
+\begin{abstract}
+When couples look for jobs together, a stable matching of doctors to hospitals may not exist. Nguyen and Vohra (2018) proved that one always exists if the capacity of each hospital may change by at most two seats, and left open whether one seat is enough. Wu, Xu and Bir\'o (2026) conjecture that it is. The known proofs round a fractional solution obtained from Scarf's lemma. We prove that rounding succeeds within one seat for at most seven hospitals, and for at most twelve if no couple applies for two seats at the same hospital. It does not succeed in general: we give a market with 43 hospitals that has a stable matching at its original capacities, although its fractional solution is unique and cannot be rounded within one seat at every hospital. If no couple applies for two seats at the same hospital and every applicant holds at most two options in the fractional solution, counting being unmatched as an option, then for any number of hospitals there is a lottery that preserves the fractional weights and has expected squared error at most one at each hospital. The general one-seat conjecture remains open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+How can a hospital with twelve positions be forced to take fourteen doctors when a stable matching leaves all twelve positions empty? The answer depends on which assignments remain available. In the example below, fourteen couples each hold a fraction of a position at the same hospital. Every one of them must take that position if we round their assignments while respecting the other hospitals' limits. In the stable matching all fourteen couples are unmatched. Their fractional assignments give that outcome zero weight.
+
+Couples can rank pairs of jobs together. With only single applicants a stable matching always exists, but couples can prevent one from existing \cite{roth}. Nguyen and Vohra \cite{nv} proved that stability can be restored by changing each hospital's capacity by at most two seats, with at most four additional seats in total. They write that they do not know whether two can be replaced by one. Wu, Xu and Bir\'o \cite{wu} conjecture that one suffices when there is no restriction on the total change. We call this the \emph{one-seat conjecture}. Atashbar \cite{ata} established it for up to four hospitals, using computer search for three and four. Cs\'aji and coauthors \cite{couples} obtained a result under additional restrictions on couples' preferences.
+
+\paragraph{Why rounding enters.}
+Scarf's lemma \cite{scarf} supplies a fractional assignment with a certificate for every entry on every preference list. Section~\ref{sec:model} shows how the certificates preserve stability when each applicant takes an option of positive weight and capacities are adjusted to the resulting loads. What remains is a question about counts alone.
+
+For $n$ hospitals, an \emph{option} is a vector $v\in\{0,1,2\}^n$ with $\sum_h v_h\le2$. An option is \emph{doubled} if some $v_h=2$. Each of finitely many agents $j$ has a finite set $V_j$ of options with positive weights $x_{jv}$ satisfying
+\[
+ \sum_{v\in V_j}x_{jv}=1,\qquad
+ t=\sum_j\sum_{v\in V_j}x_{jv}v\in\mathbb Z^n.
+\]
+The zero vector represents being unmatched, and it counts as an option. A \emph{good choice} selects $v_j\in V_j$ for each agent with $\abs{\sum_j(v_j)_h-t_h}\le1$ for every $h$.
+
+\paragraph{Where the method works.}
+Section~\ref{sec:example} shows why a good choice can fail to exist. Sections~\ref{sec:walk} and~\ref{sec:small} give the positive results. We gradually remove options while protecting hospitals that could still miss their targets. When this procedure stalls, counting the remaining options sharply limits the possible configurations. Section~\ref{sec:lot} asks how much can be preserved when the weights themselves matter.
+
+\paragraph{Related work.}
+Nguyen and Vohra \cite[appendix, \emph{Tightness}]{nv} explain why their counting argument cannot yield one seat. The example below rules out any rounding within the support of the specified solution, even when one may select the solution. Nguyen, Peivandi and Vohra \cite{npv} bound over-allocation by $k-1$ for bundles of at most $k$ objects. For bundles of two the general two-sided bound of Kir\'aly, Lau and Singh \cite{kls} is three. Nguyen and Vohra exploit the structure of couples to obtain two. Cs\'aji \cite{hyper} rounds solutions from Scarf's lemma for stable hypergraph matching, which includes couples who do not apply for two seats at the same hospital, and the bound there is also two. At the other extreme, if couples apply only for two seats at the same hospital, one seat suffices by a result of Dean, Goemans and Immorlica \cite{dgi}, as noted in \cite{hyper}. Finding near-feasible stable matchings can be PPAD-hard even in markets with couples \cite{hard}.
+
+\section{Why fourteen couples need the same hospital}\label{sec:example}
+\begin{theorem}\label{th:bad}
+For every $n\ge43$ some instance has no good choice. At $n=43$ such an instance arises from a market with 42 couples and a unique feasible fractional solution satisfying the certificates of Section~\ref{sec:model}. The market has a stable matching at its original capacities.
+\end{theorem}
+
+\paragraph{Three local hospitals.}
+Consider hospitals $A_i,B_i,C_i$ with capacities $2,1,1$ and a hospital $R$ shared across copies of this group. The table lists the couples' options in preference order. Being unmatched is always allowed, but only $a_i$ has positive weight on it.
+\begin{center}
+\begin{tabular}{ccccc}\toprule
+Couple & First choice & Weight & Other supported option & Weight\\\midrule
+$b_i$ & $(A_i,R)$ & $6/7$ & $(B_i,B_i)$ & $1/7$\\
+$c_i$ & $(A_i,B_i)$ & $5/7$ & $(C_i,C_i)$ & $2/7$\\
+$a_i$ & $(A_i,C_i)$ & $3/7$ & unmatched & $4/7$\\\bottomrule
+\end{tabular}
+\end{center}
+The local loads are $(6+5+3)/7=2$, $(2+5)/7=1$ and $(4+3)/7=1$.
+
+Suppose $b_i$ takes both seats allowed at $B_i$ under the one-seat tolerance. Then $c_i$ must take two seats at $C_i$, leaving $a_i$ unmatched. This empties $A_i$, which needs at least one doctor. Thus every good choice must send $b_i$ to $(A_i,R)$.
+
+\paragraph{Why 43?}
+Each copy forces $1/7$ of a seat more at $R$ than its fractional contribution. Fourteen copies give an integer target of $14(6/7)=12$ and force a load of 14. There are $3\cdot14+1=43$ hospitals. Adding unused hospitals preserves the failure.
+
+\paragraph{A stable matching at the original capacities.}
+Give the hospitals the following priorities, highest first, keeping members of a couple adjacent in a strict order:
+\[
+ A_i:\ a_i,c_i,b_i \qquad B_i:\ b_i,c_i \qquad
+ C_i:\ c_i,a_i \qquad R:\ b_1,\ldots,b_{14}.
+\]
+Give $a_i$ and $c_i$ their first choices and leave $b_i$ unmatched in every group. The only couples that could block are the $b_i$. Each $A_i$ is full with higher-priority doctors. Each $B_i$ has just one seat, occupied by a member of $c_i$ whose partner is at $A_i$. The blocking rules below therefore preclude both moves. The vacancies at $R$ cannot help a couple that also needs a seat at $A_i$.
+
+Appendix~\ref{app:uniq} proves that the displayed weights give the unique certified solution, completing the proof. In particular, choosing another certified solution cannot avoid the obstruction.
+
+\paragraph{Two variations.}
+If applications for two seats at a one-seat hospital seem artificial, add one seat at each $B_i,C_i$ and a highest-priority single doctor who applies only there. The hospital cannot certify the entry of this doctor, who ranks first there and would have to fill both seats alone. So the doctor's own row certifies it, which gives it weight one, and the doctor occupies the added seat. The residual problem is unchanged.
+
+Alternatively, remove $R$ and keep just one group, replacing $(A_i,R)$ by a single seat at $A_i$ in the abstract rounding problem. The option $(B_i,B_i)$ has weight $1/7$ yet occurs in no good choice. Already at three hospitals, doubled options can therefore prevent a lottery over good choices from preserving the weights.
+
+\section{From a good choice to stability}\label{sec:model}
+We use the model of \cite{wu}. Each hospital $h$ has capacity $q_h$ and ranks doctors strictly. A single doctor ranks hospitals, and a couple $(d,d')$ ranks ordered pairs $(h,h')$, possibly with $h=h'$. Lists are strict. Each applicant receives a listed entry or remains unmatched, the least preferred outcome. Couples are matched together or both unmatched.
+
+Hospital $h$ can take $d$ if $d$ is already there, a seat is free, or $h$ ranks $d$ above a current doctor. A feasible matching is stable if none of the following blocks occurs.
+\begin{description}
+\item[(S1)] A single prefers $h$ to the current assignment and $h$ can take the doctor.
+\item[(S2)] A couple prefers $(h,h')$ with $h\ne h'$ and each hospital can take its proposed doctor.
+\item[(S3)] A couple prefers $(h,h)$ and one of the following holds:
+\begin{enumerate}
+\item[(i)] At least two seats are free.
+\item[(ii)] One seat is free and either a member is already there or both outrank some current doctor.
+\item[(iii)] The hospital is full and both outrank some current doctor $z$. In addition, a member is already there, $z$ belongs to a couple with both members there, or a second current doctor is also outranked by both.
+\end{enumerate}
+\end{description}
+
+\begin{prop}\label{pr}
+If every instance on at most $n$ hospitals has a good choice, the one-seat conjecture holds for those markets. The implication also holds when both statements exclude doubled options.
+\end{prop}
+\begin{proof}
+We give the reduction \cite{nv,wu,ata} to specify exactly which choices it permits. Keep zero capacities at zero and delete those hospitals and the entries using them. A deleted hospital cannot participate in a block.
+
+Let $A$ have one column per list entry and one row per applicant and hospital. A column has a one for its applicant and records the number of doctors sent to each hospital, with other entries zero. The bound $b$ is one for applicants and $q_h$ for hospitals. Applicants rank their columns by preference. Hospitals rank incident columns by the lowest-ranked doctor sent there, breaking ties between entries of the same couple in the couple's preference order.
+
+Scarf's lemma gives an extreme point $x$ of $\{x\ge0:Ax\le b\}$ with a \emph{certificate} for each column $c$: a row $i$ with $A_{ic}>0$ and $(Ax)_i=b_i$ in which every incident column of positive weight ranks at least as high as $c$.
+
+Keep the positive columns, assigning unused applicant weight to being unmatched. Fill each hospital's slack with artificial singles who list only that hospital. The last may split weight between the hospital and being unmatched. Merge identical load vectors for each applicant by adding their weights. The target is now $q$ and no doubled option has been introduced.
+
+Take a good choice, using a positive column representing each selected nonzero vector. Set $q'_h$ equal to the resulting headcount including artificial singles. Remove those singles while keeping $q'_h$. We have $\abs{q'_h-q_h}\le1$.
+
+Suppose an applicant prefers column $c$ to its assignment. Its own row cannot certify $c$: fullness would force an assigned positive column ranked at least as high. A certifying hospital $h$ was fractionally full, received no artificial doctors and remains full at $q'_h$. Let $d$ be the lowest-ranked doctor sent there by $c$. Every current doctor there outranks $d$. Indeed, any tie in the lowest rank would come from a different selected column of the same couple, preferred by the couple to $c$, a contradiction.
+
+Thus $d$ is absent and cannot be taken, ruling out (S1) and (S2). Fullness excludes (S3)(i)--(ii), and (iii) requires a doctor ranked below $d$.
+\end{proof}
+
+\section{Removing options while protecting hospitals}\label{sec:walk}
+A hospital whose entire range of possible loads lies within one seat of its target needs no further attention. Once safe, it stays safe as options disappear. We exploit this observation by moving the weights until some option disappears at each step.
+
+\subsection{The walk}
+Write $L_h$ for the weighted load and $m_h,M_h$ for the minimum and maximum over all choices still available. The \emph{size} $s_h=M_h-m_h$ is the sum of the individual agents' ranges at $h$. Classify each hospital by which errors remain possible.
+\begin{center}
+\begin{tabular}{llll}\toprule
+Type & $M_h\ge t_h+2$ & $m_h\le t_h-2$ & Rule for $L_h$\\\midrule
+$B$ & yes & yes & $L_h=t_h$\\
+$O^+$ & yes & no & $L_h\le t_h$\\
+$O^-$ & no & yes & $L_h\ge t_h$\\
+Safe & no & no & unrestricted\\\bottomrule
+\end{tabular}
+\end{center}
+Write $O$ for the two one-sided types together. Initially all loads equal their targets. An agent with at least two options is undecided. Over undecided agents set
+\[
+ d=\sum_j(|V_j|-1),\qquad r=\sum_j(|V_j|-2).
+\]
+Here $d$ counts independent changes of weights and $r$ counts options beyond the first two per agent.
+
+Let $K$ be the cone of weight changes summing to zero per agent, preserving $B$ loads, never increasing $O^+$ loads and never decreasing $O^-$ loads. Follow any nonzero direction in $K$ until the first weight reaches zero. Such a weight exists because some component is negative. Drop all zero weights. A $B$ hospital becoming one-sided starts at its target, and all other transitions preserve the rule. Each step removes an option. We end with a good choice or a \emph{stuck state} with $d>0$ and $K=\{0\}$.
+
+At type $B$, $s_h\ge4$. At $O^+$, positivity gives $t_h-1\le m_h<L_h\le t_h$, hence $m_h=t_h-1$ by integrality and $s_h\ge3$. At $O^-$, $M_h=t_h+1$ and $M_h-L_h\le1$ by reflection.
+
+\subsection{How many constraints can stop the walk?}
+In a stuck state remove decided agents and subtract their contributions from the targets. Write $b,o$ for the counts of $B,O$ hospitals and
+\[
+ e=\sum_{h\in B}(s_h-4)+\sum_{h\in O}(s_h-3).
+\]
+\begin{lemma}\label{count}
+In a stuck state $d\le b+o-1$ and $e+2r\le o-4$.
+\end{lemma}
+\begin{proof}
+The $d-r$ agents have $2d-r$ options. Each contributes at most two positions, giving $4b+3o+e\le4d-2r$. Let $D$ map weight changes to changes of $B$ loads. If its rank were $d$, then $b\ge d$ and the count forces $b=d$, $r=0$ and equality throughout. Every option would use two seats at $B$ hospitals, making the sum of those loads constant. This contradicts rank $b$.
+
+Thus $\ker D$ has dimension $k\ge\max(1,d-b)$. At least $k+1$ homogeneous inequalities are needed to leave only zero in this space: fewer than $k$ independent forms have a common kernel, while $k$ independent forms can all be made negative. Hence $o\ge d-b+1$. Substitution in the seat count yields the second inequality.
+\end{proof}
+
+\begin{lemma}\label{swap}
+If $r=0$ in a stuck state, some $B$ hospital has size at least five and $1\le e\le o-5$. In particular $o\ge6$.
+\end{lemma}
+\begin{proof}
+On $\ker D$, let $\ell_h$ be the change of load with sign positive for $O^+$ and negative for $O^-$. These forms generate the whole dual space as a cone. Otherwise separation of the finitely generated cone gives a nonzero direction satisfying every inequality. Express each $-\ell_h$ as a nonnegative combination of the forms and add the identities. The resulting relation has coefficient at least one on \emph{every} form. Lifting from $\ker D$ adds a linear combination of the rows of $D$, so for some $\lambda_h>0$ on $O$ and real $\lambda_h$ on $B$,
+\[
+ \sum_{O^+}\lambda_hL_h-\sum_{O^-}\lambda_hL_h+\sum_B\lambda_hL_h
+ \quad\text{is constant.}
+\]
+
+Exchange the two weights of every agent. Each load becomes $m_h+M_h-L_h$. At $O^+$ it rises by $s_h-2(L_h-m_h)\ge s_h-2\ge1$, and at $O^-$ it falls by at least $s_h-2$. The relation forces some $B$ load to change. Size four would put its target exactly at the midpoint, so this hospital has size at least five.
+
+If $e=o-4$, equality in Lemma~\ref{count}'s count gives $d=b+o-1$ and every option uses two seats at $B$ or $O$. The total load there is constant. The load-change map is injective since $K=\{0\}$, so the space of relations has dimension one. All signed coefficients above must therefore be equal. All one-sided hospitals have the same type. For $O^+$ the total increase there is at least $\sum_O(s_h-2)$, while each $B$ load changes by at most $s_h-4$ because its target lies at least two from either end. The net increase is at least $o-e=4$, impossible. For $O^-$ the same calculation gives a net decrease. Thus $e\le o-5$.
+\end{proof}
+
+\subsection{When two options suffice}
+\begin{lemma}\label{third}
+Under the load rule with $r=0$, choosing only options of weight strictly greater than $1/3$ protects all one-sided hospitals.
+\end{lemma}
+\begin{proof}
+At $O^+$ a miss requires at least three seats above the minimum. Each positive chosen increment $c$ contributes more than $c/3$ to the expected increment. This contradicts $L_h-m_h\le1$. At $O^-$ count seats below the maximum instead.
+\end{proof}
+
+\begin{theorem}
+For any number of hospitals a good choice exists if each agent has at most two options and every hospital has size at most four.
+\end{theorem}
+\begin{proof}
+Use the initial weights without walking. Take the heavier option whenever possible. Lemma~\ref{third} protects type $O$. At a $B$ hospital the target is the midpoint of a range of length four. A miss requires every agent with unequal contributions there to choose the higher contribution, or every such agent to choose the lower. In the former case the expected increment above the minimum is at least $4/2=2$, strictly greater if any contributing agent has unequal weights. The target rules out strict inequality. Reflecting handles the latter case. Only hospitals where all contributing agents have equal weights remain critical.
+
+For each tied agent cancel positions common to both options. Each critical hospital now appears in four positions counting multiplicity. Send half a unit per such position from each option to its hospital. Each option sends at most one unit and each critical hospital receives two. Bipartite flow integrality assigns two incident options to each critical hospital, each option assigned at most once. The two come from different agents since common positions were cancelled.
+
+Make each tied agent an edge joining the hospitals assigned to its two options, using one extra vertex for unassigned endpoints. Every critical vertex has degree two and no loop. The extra vertex has even degree by parity. Orient each component along an Euler circuit and select the option at each edge's head. At every critical hospital one assigned option is selected and the other declined. Both extremes are excluded.
+\end{proof}
+
+\section{Seven hospitals, or twelve without doubled options}\label{sec:small}
+\begin{theorem}\label{small}
+Every instance with at most seven hospitals has a good choice. Without doubled options the same holds for at most twelve hospitals. Proposition~\ref{pr} gives the corresponding one-seat results for markets.
+\end{theorem}
+
+Only stuck states need consideration. Lemmas~\ref{count} and~\ref{swap} leave two possibilities:
+\begin{equation}\label{cases}
+\begin{aligned}
+ r=0 &: \quad o\ge6,\quad 1\le e\le o-5,\quad
+       \text{some }B\text{ has size at least five},\\
+ r\ge1 &: \quad o\ge6,\quad e\le o-4-2r\le o-6.
+\end{aligned}
+\end{equation}
+
+\subsection{Seven hospitals}
+We first bound the risk at one hospital when the agents choose independently according to their current weights.
+\begin{lemma}\label{risk}
+At a one-sided hospital of size three or four the probability of missing the target by at least two is at most $1/8$.
+\end{lemma}
+\begin{proof}
+For $O^+$ let $X_j$ be the increment above agent $j$'s minimum. For $O^-$ use the decrement from the maximum. In either case $\sum_j\E X_j\le1$ and a miss requires $\sum_j X_j\ge3$. The nonzero ranges partition the size into ones and twos.
+
+\paragraph{Unit ranges.}
+With three, the product of their success probabilities is at most $1/27$ by the arithmetic--geometric mean inequality. With four, the sum of the four triple products bounds the probability and is at most $4(1/4)^3=1/16$ by Maclaurin's inequality.
+
+\paragraph{Ranges $2,1$.}
+Write $a=\Prob(X_1=2)$ and $p=\Prob(X_2=1)$. Then $2a+p\le1$ gives $ap\le1/8$.
+
+\paragraph{Ranges $2,1,1$.}
+Let $a_i=\Prob(X_1=i)$ and let $p,p'$ be the two unit success probabilities. Put $s=p+p'$. Since $a_1+2a_2+s\le1$, the miss probability satisfies
+\[
+ a_2(s-pp')+a_1pp'\le a_2s+(1-2a_2-s)s^2/4.
+\]
+The coefficient of $a_2$ on the right is $s-s^2/2\ge0$. Substituting $(1-s)/2$ for $a_2$ gives $s(1-s)/2\le1/8$.
+
+\paragraph{Ranges $2,2$.}
+Write $a_i,b_i$ for the two distributions with means $\mu,\nu$. The probability is
+\[
+ a_2(b_1+b_2)+a_1b_2\le a_2\nu+a_1\nu/2=\mu\nu/2\le1/8,
+\]
+since $\mu+\nu\le1$.
+\end{proof}
+
+With $n\le7$, six one-sided hospitals leave room for at most one two-sided hospital. This determines the remainder of the proof.
+
+\paragraph{Two options per undecided agent.}
+If $r=0$, \eqref{cases} forces $o=6,b=1,e=1$. The sole $B$ hospital has size five. By reflection take its target to be two above its minimum. Let $c_j$ be agent $j$'s range there and $u_j$ the weight on the higher contribution when $c_j>0$. Then $\sum c_j=5$ and $\sum c_ju_j=2$, omitting zero ranges. We seek a total increment of one, two or three.
+
+Let $U=\{j:c_j>0,\ u_j\ge2/3\}$. Since $\sum_{j\in U}c_j\le3$, if $U$ is nonempty choose the higher contribution exactly on $U$. Otherwise some $u_j>1/3$, since $5/3<2$. Choose just that higher contribution, worth one or two seats. In either case agents of zero range take an option of maximum weight. Every chosen weight exceeds $1/3$, so Lemma~\ref{third} handles the other hospitals.
+
+\paragraph{More options and a two-sided hospital.}
+If $r\ge1,b\ge1$, then $o=6,b=1,r=1,e=0$. Equality in the count of Lemma~\ref{count} gives $d=6$, five undecided agents and two seats per option among the seven hospitals. Each size equals the total number of seats there across all options, forcing all minima to be zero. As in Lemma~\ref{swap}, the only load relation is the fixed sum and all one-sided hospitals have the same sign. Total load is ten. The $B$ load is two, while the six others are either all at most one or all at least two. The total would be at most eight or at least fourteen, a contradiction.
+
+\paragraph{More options and no two-sided hospital.}
+If $r\ge1,b=0$, then $o\le7$ and $e\le1$. All unsafe hospitals have size three or four. Lemma~\ref{risk} and the union bound give success probability at least $1-7/8>0$.
+
+\subsection{Twelve hospitals without doubled options}
+Now each agent's contribution above its minimum at a hospital is zero or one. With independent choices a hospital of size $s$ sees a sum of $s$ independent Bernoulli variables. Write $f_B(s),f_O(s)$ for the worst miss bounds from this rule.
+
+For $r=0$ we have another option. Choose any option of weight at least $2/3$ with certainty, and otherwise toss a fair coin independently for each agent. Lemma~\ref{third} eliminates every one-sided miss. Let $g(s)$ bound the remaining miss probability at a $B$ hospital.
+
+For a fixed configuration we may choose the better rule for the \emph{entire} configuration. The resulting upper bound on the probability of any miss is
+\[
+ F=\sum_B f_B(s_h)+\sum_O f_O(s_h)
+ \quad (r\ge1),\qquad
+ \min\left\{F,\sum_B g(s_h)\right\}\quad (r=0),
+\]
+where the same formula for $F$ is used in both cases. Choosing a separate rule for each hospital would not justify this bound.
+
+Appendix~\ref{app:bounds} gives the finite calculation. At twelve hospitals the worst bounds are $845/864$ for $r=0$ and $35/36$ for $r\ge1$. Both are strictly below one, and unused hospitals can pad smaller instances to twelve. This proves Theorem~\ref{small}. At thirteen the bounds exceed one, leaving the question unresolved.\qed
+
+\section{What a lottery can preserve}\label{sec:lot}
+A good choice need only exist once. A lottery with the \emph{right averages} must select every option $v$ of agent $j$ with probability $x_{jv}$. The three-hospital variation in Section~\ref{sec:example} shows what goes wrong with doubled options. Without them, a vector balancing theorem gives the following partial result.
+
+\begin{theorem}\label{var}
+Suppose each agent has at most two options and none is doubled. For any $n$ there is a lottery with the right averages such that the load error $E_h=\sum_j(v_j)_h-t_h$ satisfies $\E E_h^2\le1$ at every hospital. Each hospital misses by at least two with probability at most $1/4$, and some choice has at most $n/4$ such hospitals.
+\end{theorem}
+\begin{proof}
+Ignore fixed agents. Write $v_{j0},v_{j1}$ for the two options, $p_j$ for the weight on the second and $\xi_j=v_{j1}-v_{j0}$. At most four coordinates are nonzero, each $\pm1$, so $\beta_j=\xi_j/2$ has Euclidean norm at most one.
+
+Use the Gram--Schmidt walk \cite{walk} starting at $(2p_j-1)_j$. By Harshaw et al.\ \cite[Theorem 6.3 and Sections S3, S8.1]{har}, the resulting signs $z_j$ have means $2p_j-1$ and the covariance of $\sum_jz_j\beta_j$ is bounded above by the orthogonal projection onto the span of the $\beta_j$, hence by the identity. Select the second option for $z_j=1$, an event of probability $p_j$. The error vector is
+\[
+ \sum_j\left(\frac{1+z_j}{2}-p_j\right)\xi_j
+ =\sum_j(z_j-\E z_j)\beta_j.
+\]
+Each coordinate has mean zero and variance at most one. Markov's inequality applied to its square gives the probability bound. Since $\E\sum_h E_h^2\le n$, some outcome has sum at most $n$, with at most $n/4$ terms of size at least four.
+\end{proof}
+
+Doubled options allow $\|\xi_j\|_2=2\sqrt2$, giving only a variance bound of two by this argument. Even the bound of one controls each hospital in expectation. It does not guarantee an outcome protecting all hospitals simultaneously.
+
+\begin{conj}\label{lot}
+Without doubled options there is a lottery with the right averages supported entirely on good choices.
+\end{conj}
+
+Together with Proposition~\ref{pr} the conjecture would settle the one-seat question for all markets in which no couple applies for two seats at the same hospital. Theorem~\ref{var} is weaker: it does not replace the bound of two seats at every hospital in \cite{nv}.
+
+\paragraph{Numerical evidence.}
+By separation, the weight vector belongs to the convex hull of good choices exactly when, for every vector of option costs, the cheapest good choice costs at most the fractional assignment. At fixed target it suffices to test extreme points, since their lotteries can be mixed. The numerical experiment (\texttt{lottery\_test.py}) used random extreme points with three to six hospitals, three to six agents and two to four candidate options per agent, using zero, one or two seats. The middle columns count instances having at least one agent with three or more positive options and instances having a weight outside $\{0,1/2,1\}$, respectively.
+\begin{center}
+\begin{tabular}{lrrrr}\toprule
+Options & Instances & Three or more & Other weight & Failures\\\midrule
+No doubles & 30\,000 & 3\,680 & 7\,727 & 0\\
+Doubles allowed & 3\,000 & 413 & 1\,085 & 75\\\bottomrule
+\end{tabular}
+\end{center}
+These small tests leave large structured instances unexplored.
+
+\paragraph{A conflict even without doubles.}
+At hospitals $0,1,2,3$ give four agents the following pairs of options, in order:
+\[
+ (\varnothing,\{1,3\}),\quad(\{0,2\},\{1,3\}),\quad
+ (\{3\},\{1,2\}),\quad(\{2,3\},\{0,1\}).
+\]
+Second-option weights $(1/3,1/6,1/3,1/6)$ give target $(1,1,2,2)$. If the first two agents take $\{1,3\}$, hospital 1 already has two doctors. Both remaining agents must avoid it, sending four doctors in total to hospital 3. Thus the second options of agents one and two cannot occur together. Nevertheless the six equally likely strings
+\[
+ 1000,\quad1000,\quad0100,\quad0010,\quad0010,\quad0001
+\]
+give good choices with the required averages, where 1 selects the second option. Pairwise compatibility would be too strong a requirement.
+
+\section{Open questions}
+The example separates stability from rounding because the stable matching uses an outcome of zero fractional weight. Can a different procedure establish the one-seat conjecture starting at eight hospitals, or at thirteen when doubled applications are excluded?
+
+For rounding itself the smallest failing number of hospitals lies between 8 and 43. Without doubled options, does a good choice always exist? Conjecture~\ref{lot} asks for more. The four-agent example suggests a specific test: can several conflicts of this kind jointly rule out every lottery with the prescribed averages?
+
+\appendix
+\section{Uniqueness of the certified solution}\label{app:uniq}
+We complete Theorem~\ref{th:bad}. In the table of Section~\ref{sec:example}, the full applicant rows of $b_i,c_i$ certify their second choices. Their first choices rank last at $A_i,B_i$ respectively, and the entry of $a_i$ ranks last at $C_i$. Those hospitals are full, so these are certificates. With $x,y,z$ the first-choice weights of $b_i,c_i,a_i$, the tight rows after eliminating the second choices give
+\[
+ x+y+z=2,\quad 2(1-x)+y=1,\quad 2(1-y)+z=1.
+\]
+The coefficient matrix has determinant seven. The tight equations uniquely determine the point in every group, proving extremality.
+
+Now consider any feasible certified solution. Fix $i$ and write $x',y'$ for the second-choice weights of $b_i,c_i$. The entry of $a_i$ cannot be certified by $A_i$, since this requires $x=y=0$, leaving load $z\le1<2$. If certified by its own row, $z=1$ forces $C_i$ full. A certificate at $C_i$ also gives fullness. Thus $2y'+z=1$.
+
+\paragraph{Case $y+y'<1$.}
+The second choice of $c_i$ must be certified by $C_i$, forcing $z=0$, $y'=1/2$ and $y<1/2$. Its first choice cannot be certified by its own row or by $A_i$, which would require $x=0$ and $y+z=2$. Hence $B_i$ is full, $2x'+y=1$, $x'>1/4$ and $x<3/4$.
+
+\paragraph{Case $y+y'=1$.}
+Now $z=2y-1$, hence $y\ge1/2$. If $y=1$, then $z=1$ and feasibility at $B_i,A_i$ forces $x'=x=0$. The second choice of $b_i$ would have neither an applicant certificate nor a hospital certificate, since the lower-ranked first choice of $c_i$ has positive weight at $B_i$. Thus $y<1$. The positive second choice of $c_i$ prevents its own row from certifying its first choice. Certification by $A_i$ would require $y+z=2$, impossible. Fullness at $B_i$ gives $x'=(1-y)/2$. As $y>0$, the second choice of $b_i$ needs its own row to certify it, giving $x=(1+y)/2$. Therefore
+\[
+ x+y+z=(7y-1)/2\le2,\qquad y\le5/7,\quad x\le6/7.
+\]
+Either fullness at $A_i$ or equality $x=6/7$ forces the table's weights.
+
+In every group $x\le6/7$. The first choice of $b_i$ cannot be certified by its own row since $x<1$. A certificate at $A_i$ requires fullness, excluding the first case where $x+y+z<5/4$. If any group instead uses $R$ as certificate, its fourteen first-choice weights sum to twelve. Each must attain $6/7$. In either event every group has the displayed weights. The program \texttt{check\_unique.py} confirms this by going through all combinations of certificates.\qed
+
+\section{Computing the twelve-hospital bounds}\label{app:bounds}
+\begin{lemma}
+For a sum $X$ of $s$ independent Bernoulli variables with integer mean $k$, the maximum of $\Prob(\abs{X-k}\ge2)$ occurs with all probabilities strictly between zero and one equal to one another.
+\end{lemma}
+\begin{proof}
+Compactness gives a maximizer. Choose one with the fewest interior probabilities. If two interior probabilities $p,p'$ differ, hold their sum and the others fixed. Symmetry and separate affinity give an objective $\alpha+\beta pp'$. For $\beta>0$ equalizing improves it. For $\beta<0$ moving apart improves it. For $\beta=0$ moving apart until one reaches an endpoint reduces the number of interior probabilities. Each alternative contradicts the choice.
+\end{proof}
+
+This argument is related to Hoeffding \cite{hoeff}. At $O^+$ the mean above the minimum is at most one. Increasing probabilities until the mean reaches one cannot decrease the upper tail at three. At $O^-$ reflect about the maximum. Write
+\[
+ T(m,p,a)=\sum_{\substack{0\le i\le m\\|i-a|\ge2}}
+ \binom{m}{i}p^i(1-p)^{m-i},
+\]
+with the usual endpoint convention $0^0=1$. For type $B$, subtract deterministic successes. The remaining mean $a$ is integral. For type $O$ a deterministic success at mean one leaves no risk. Thus valid bounds are
+\[
+ f_B(s)=\max_{1\le m\le s,\ 0\le a\le m}T(m,a/m,a),
+ \qquad f_O(s)=\max_{1\le m\le s}T(m,1/m,1).
+\]
+All indices here and below are integers. For the fair-coin rule let $u$ increments be certain, $m$ decided by coins and $s-u-m$ excluded. For target $k$ above the minimum, their original probabilities give
+\[
+ 2u+m<3k<s+2u+m
+\]
+if $m>0$, with weak inequalities if $m=0$. Indeed certain increments had weight at least $2/3$, coin increments strictly between $1/3$ and $2/3$, and excluded increments at most $1/3$. Take $g(s)$ to be the maximum of $T(m,1/2,k-u)$ over these constraints, $u,m\ge0$, $u+m\le s$, $2\le k\le s-2$.
+
+\begin{center}
+\begin{tabular}{crrrrrr}\toprule
+$s$ & 3 & 4 & 5 & 6 & 7 & 8\\\midrule
+$f_O$ & $1/27$ & $13/256$ & $181/3125$ & $1453/23328$ & $53719/823543$ & $1129899/16777216$\\
+$f_B$ & --- & $1/8$ & $103/625$ & $7/32$ & $29521/117649$ & $37/128$\\
+$g$ & --- & $1/8$ & $1/4$ & $1$ & $1$ & $1$\\\bottomrule
+\end{tabular}
+\end{center}
+
+For each $6\le o\le n$ and $0\le b\le n-o$, start with $b$ sizes of four and $o$ sizes of three. Distribute at most $o-5$ extra units when $r=0$, requiring at least one extra on a $B$ hospital. For $r\ge1$ distribute at most $o-6$ with no such requirement. Enumerate nondecreasing increments within each type, using the formulas above also for sizes beyond eight. Maximize the bound of Section~\ref{sec:small} over these lists, as \texttt{check\_bounds.py} does in exact arithmetic. In the table, exponents indicate repetitions and the two groups of sizes are separated by a vertical bar.
+\begin{center}
+\begin{tabular}{ccccc}\toprule
+$n$ & $r=0$ & $B\mid O$ & $r\ge1$ & $B\mid O$\\\midrule
+11 & $737/864$ & $6,4^3\mid3^7$ & $61/72$ & $4^5\mid3^6$\\
+12 & $845/864$ & $6,4^4\mid3^7$ & $35/36$ & $4^6\mid3^6$\\
+13 & $953/864$ & $6,4^5\mid3^7$ & $79/72$ & $4^7\mid3^6$\\\bottomrule
+\end{tabular}
+\end{center}
+For example, the twelve-hospital row with two options gives $7/32+4/8+7/27=845/864$ under independent rounding. The other column gives $6/8+6/27=35/36$.
+
+\section*{Use of AI tools}
+The proofs, the programs and the text were written with AI systems (Claude, Anthropic, and ChatGPT, OpenAI) working under the author's direction. Both systems checked the arguments with their own programs. The author has read the paper but has not checked the proofs in detail, and it has not yet been reviewed by an outside mathematician. The author takes full responsibility for the content.
+
+\section*{Programs}
+The program \texttt{check\_bounds.py} computes the tables of Appendix~\ref{app:bounds}, \texttt{check\_example.py} verifies the market of Section~\ref{sec:example} and its stable matching, and \texttt{check\_small.py} verifies the four-agent example of Section~\ref{sec:lot} and tests Lemma~\ref{risk} on a grid. These use exact rational arithmetic and only the standard library of Python. The enumeration of certificates in \texttt{check\_unique.py} and the random experiment in \texttt{lottery\_test.py}, which has fixed seeds, use floating point. All programs are available at \url{https://doi.org/10.5281/zenodo.25320511} and at \url{https://github.com/tonal-architect/one-seat-either-way}.
+
+\begin{thebibliography}{12}
+\bibitem{ata} T. Atashbar, One extra seat is not enough: capacity expansion in matching markets with couples, Zenodo preprint, 11 December 2026, \url{https://doi.org/10.5281/zenodo.25105016}.
+\bibitem{walk} N. Bansal, D. Dadush, S. Garg and S. Lovett, The Gram--Schmidt walk: a cure for the Banaszczyk blues, \emph{Theory of Computing} 15 (2019), Article 21.
+\bibitem{couples} G. Cs\'aji, D. Manlove, I. McBride and J. Trimble, Couples can be tractable: new algorithms and hardness results for the Hospitals / Residents problem with Couples, \emph{Algorithmica} 88 (2026), no. 5, \url{https://doi.org/10.1007/s00453-026-01405-4}, arXiv:2311.00405.
+\bibitem{hyper} G. Cs\'aji, Near-feasible solutions to complex stable matching problems, preprint, arXiv:2502.02503, 2025.
+\bibitem{dgi} B. C. Dean, M. X. Goemans and N. Immorlica, The unsplittable stable marriage problem, in \emph{Fourth IFIP International Conference on Theoretical Computer Science (TCS 2006)}, Springer, 2006, 65--75.
+\bibitem{har} C. Harshaw, F. S\"avje, D. A. Spielman and P. Zhang, Balancing covariates in randomized experiments with the Gram--Schmidt walk design, \emph{Journal of the American Statistical Association} 119 (2024), no. 548, 2934--2946. Theorem numbers follow arXiv:1911.03071v8.
+\bibitem{hoeff} W. Hoeffding, On the distribution of the number of successes in independent trials, \emph{Annals of Mathematical Statistics} 27 (1956), 713--721.
+\bibitem{kls} T. Kir\'aly, L. C. Lau and M. Singh, Degree bounded matroids and submodular flows, \emph{Combinatorica} 32 (2012), 703--720.
+\bibitem{npv} T. Nguyen, A. Peivandi and R. Vohra, Assignment problems with complementarities, \emph{Journal of Economic Theory} 165 (2016), 209--241.
+\bibitem{nv} T. Nguyen and R. Vohra, Near-feasible stable matchings with couples, \emph{American Economic Review} 108 (2018), no. 11, 3154--3169, with online appendix.
+\bibitem{hard} G. Cs\'aji, Finding integral stable matchings is PPAD-complete: unimodular hypergraphs, network b-matchings, and kernels in perfect graphs, preprint, arXiv:2611.28976, 2026.
+\bibitem{roth} A. E. Roth, The evolution of the labor market for medical interns and residents: a case study in game theory, \emph{Journal of Political Economy} 92 (1984), no. 6, 991--1016.
+\bibitem{scarf} H. E. Scarf, The core of an N person game, \emph{Econometrica} 35 (1967), no. 1, 50--69.
+\bibitem{wu} Z. Wu, G. Xu and P. Bir\'o, Capacity modification for matching with couples: an integer programming and computational study, preprint, arXiv:2610.32793, 2026.
+\end{thebibliography}
+\end{document}

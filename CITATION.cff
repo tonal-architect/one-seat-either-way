@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper."
+title: "One seat either way: rounding and its limits in matching with couples"
+authors:
+  - family-names: Bushko
+    given-names: Michael
+    orcid: "https://orcid.org/0009-0000-9485-3239"
+version: "1.0"
+date-released: 2026-12-17
+doi: 10.5281/zenodo.25320511
+repository-code: "https://github.com/tonal-architect/one-seat-either-way"
+license: MIT

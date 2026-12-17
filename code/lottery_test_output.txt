@@ -1,0 +1,14 @@
+doubled hospitals 3 agents 3 {'tested': 500, 'live2': 473, 'with_empty': 364, 'nonhalf': 122, 'FAIL': 23, 'live3': 27}
+doubled hospitals 4 agents 4 {'tested': 500, 'live2': 453, 'with_empty': 357, 'nonhalf': 162, 'FAIL': 18, 'live3': 47}
+doubled hospitals 5 agents 4 {'tested': 500, 'live2': 427, 'with_empty': 329, 'nonhalf': 161, 'FAIL': 12, 'live3': 73}
+doubled hospitals 5 agents 5 {'tested': 500, 'live2': 422, 'with_empty': 373, 'nonhalf': 202, 'FAIL': 12, 'live3': 78}
+doubled hospitals 6 agents 5 {'tested': 500, 'live2': 411, 'with_empty': 347, 'nonhalf': 185, 'live3': 89, 'FAIL': 5}
+doubled hospitals 6 agents 6 {'tested': 500, 'live3': 97, 'with_empty': 371, 'nonhalf': 253, 'live2': 401, 'FAIL': 5, 'live4': 2}
+TOTAL doubled allowed {'tested': 3000, 'live2': 2587, 'with_empty': 2141, 'nonhalf': 1085, 'FAIL': 75, 'live3': 411, 'live4': 2}
+no doubled hospitals 3 agents 3 {'tested': 5000, 'live2': 4808, 'with_empty': 4764, 'nonhalf': 471, 'live3': 192}
+no doubled hospitals 4 agents 4 {'tested': 5000, 'live2': 4630, 'with_empty': 4234, 'nonhalf': 945, 'live3': 370}
+no doubled hospitals 5 agents 4 {'tested': 5000, 'live2': 4346, 'with_empty': 3879, 'nonhalf': 1165, 'live3': 645, 'live4': 9}
+no doubled hospitals 5 agents 5 {'tested': 5000, 'live2': 4376, 'with_empty': 4100, 'nonhalf': 1507, 'live3': 621, 'live4': 3}
+no doubled hospitals 6 agents 5 {'tested': 5000, 'live2': 4077, 'with_empty': 3963, 'nonhalf': 1670, 'live3': 910, 'live4': 13}
+no doubled hospitals 6 agents 6 {'tested': 5000, 'live2': 4083, 'with_empty': 4037, 'nonhalf': 1969, 'live3': 909, 'live4': 8}
+TOTAL no doubled options {'tested': 30000, 'live2': 26320, 'with_empty': 24977, 'nonhalf': 7727, 'live3': 3647, 'live4': 33}
