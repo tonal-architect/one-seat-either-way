@@ -2,7 +2,7 @@
 \usepackage[margin=1.15in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[hyphens]{url}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={One seat either way: rounding and its limits in matching with couples},pdfauthor={Michael Bushko}}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
@@ -17,14 +17,16 @@
 \title[One seat either way]{One seat either way: rounding and its limits in matching with couples}
 \author{Michael Bushko}
 \address{Independent researcher, Pennsylvania, USA}
+\email{pro.michael.bushko@gmail.com}
+\urladdr{https://orcid.org/0009-0000-9485-3239}
 \subjclass[2020]{Primary 91B68; Secondary 90C27, 05C70}
 \keywords{stable matching, couples, hospitals/residents problem, near-feasible matching, Scarf's lemma, iterative rounding}
-\date{December 17, 2026. Version 1.0, \url{https://doi.org/10.5281/zenodo.25320511}}
+\date{December 18, 2026. Version 1.1. All versions at \url{https://doi.org/10.5281/zenodo.25320509}}
 
 \begin{document}
 
 \begin{abstract}
-When couples look for jobs together, a stable matching of doctors to hospitals may not exist. Nguyen and Vohra (2018) proved that one always exists if the capacity of each hospital may change by at most two seats, and left open whether one seat is enough. Wu, Xu and Bir\'o (2026) conjecture that it is. The known proofs round a fractional solution obtained from Scarf's lemma. We prove that rounding succeeds within one seat for at most seven hospitals, and for at most twelve if no couple applies for two seats at the same hospital. It does not succeed in general: we give a market with 43 hospitals that has a stable matching at its original capacities, although its fractional solution is unique and cannot be rounded within one seat at every hospital. If no couple applies for two seats at the same hospital and every applicant holds at most two options in the fractional solution, counting being unmatched as an option, then for any number of hospitals there is a lottery that preserves the fractional weights and has expected squared error at most one at each hospital. The general one-seat conjecture remains open.
+When both members of a couple must be placed together or remain unmatched, a stable matching of doctors to hospitals may fail to exist. Nguyen and Vohra (2018) proved that one always exists if the capacity of each hospital may change by at most two seats, and left open whether one seat is enough. Wu, Xu and Bir\'o (2026) conjecture that it is. The known proofs round a fractional solution obtained from Scarf's lemma. We prove that rounding succeeds within one seat for at most seven hospitals, and for at most twelve if no couple applies for two seats at the same hospital. It does not succeed in general: we give a market with 43 hospitals that has a stable matching at its original capacities, although its unique certified fractional assignment admits no rounding within one seat at every hospital using only options of positive weight. If no couple applies for two seats at the same hospital and every applicant holds at most two options in the fractional solution, counting being unmatched as an option, then for any number of hospitals there is a lottery that preserves the fractional weights and has expected squared error at most one at each hospital. The general one-seat conjecture remains open.
 \end{abstract}
 
 \maketitle
@@ -35,7 +37,7 @@ How can a hospital with twelve positions be forced to take fourteen doctors when
 Couples can rank pairs of jobs together. With only single applicants a stable matching always exists, but couples can prevent one from existing \cite{roth}. Nguyen and Vohra \cite{nv} proved that stability can be restored by changing each hospital's capacity by at most two seats, with at most four additional seats in total. They write that they do not know whether two can be replaced by one. Wu, Xu and Bir\'o \cite{wu} conjecture that one suffices when there is no restriction on the total change. We call this the \emph{one-seat conjecture}. Atashbar \cite{ata} established it for up to four hospitals, using computer search for three and four. Cs\'aji and coauthors \cite{couples} obtained a result under additional restrictions on couples' preferences.
 
 \paragraph{Why rounding enters.}
-Scarf's lemma \cite{scarf} supplies a fractional assignment with a certificate for every entry on every preference list. Section~\ref{sec:model} shows how the certificates preserve stability when each applicant takes an option of positive weight and capacities are adjusted to the resulting loads. What remains is a question about counts alone.
+Scarf's lemma \cite{scarf} supplies a fractional assignment with a certificate for every entry on every preference list. In a \emph{certified} assignment, each entry has a full applicant or hospital row whose positive entries all rank at least as high as that entry. Section~\ref{sec:model} shows how the certificates preserve stability when each applicant takes an option of positive weight and capacities are adjusted to the resulting loads. What remains is a question about counts alone.
 
 For $n$ hospitals, an \emph{option} is a vector $v\in\{0,1,2\}^n$ with $\sum_h v_h\le2$. An option is \emph{doubled} if some $v_h=2$. Each of finitely many agents $j$ has a finite set $V_j$ of options with positive weights $x_{jv}$ satisfying
 \[
@@ -82,13 +84,28 @@ Give $a_i$ and $c_i$ their first choices and leave $b_i$ unmatched in every grou
 
 Appendix~\ref{app:uniq} proves that the displayed weights give the unique certified solution, completing the proof. In particular, choosing another certified solution cannot avoid the obstruction.
 
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}\toprule
+ & Certified assignment & Required by local rounding & Stable matching\\\midrule
+$b_i$ at $(A_i,R)$ & $6/7$ & $1$ & $0$\\
+Load at $R$ & $12$ & $14$ & $0$\\\bottomrule
+\end{tabular}
+\end{center}
+The local constraint propagates through a single group as follows.
+\[
+ b_i\to(B_i,B_i)\ \Longrightarrow\ c_i\to(C_i,C_i)\
+ \Longrightarrow\ a_i\text{ unmatched}\ \Longrightarrow\ A_i\text{ empty}.
+\]
+Only the first choice of $b_i$ connects this group to $R$. The stable matching avoids the chain by leaving $b_i$ unmatched, an option outside the support.
+
 \paragraph{Two variations.}
 If applications for two seats at a one-seat hospital seem artificial, add one seat at each $B_i,C_i$ and a highest-priority single doctor who applies only there. The hospital cannot certify the entry of this doctor, who ranks first there and would have to fill both seats alone. So the doctor's own row certifies it, which gives it weight one, and the doctor occupies the added seat. The residual problem is unchanged.
 
 Alternatively, remove $R$ and keep just one group, replacing $(A_i,R)$ by a single seat at $A_i$ in the abstract rounding problem. The option $(B_i,B_i)$ has weight $1/7$ yet occurs in no good choice. Already at three hospitals, doubled options can therefore prevent a lottery over good choices from preserving the weights.
 
 \section{From a good choice to stability}\label{sec:model}
-We use the model of \cite{wu}. Each hospital $h$ has capacity $q_h$ and ranks doctors strictly. A single doctor ranks hospitals, and a couple $(d,d')$ ranks ordered pairs $(h,h')$, possibly with $h=h'$. Lists are strict. Each applicant receives a listed entry or remains unmatched, the least preferred outcome. Couples are matched together or both unmatched.
+We use the BIS stability convention of Wu, Xu and Bir\'o \cite{wu}. Each hospital $h$ has capacity $q_h$ and ranks doctors strictly. A single doctor ranks hospitals, and a couple $(d,d')$ ranks ordered pairs $(h,h')$, possibly with $h=h'$. Lists are strict. Each applicant receives a listed entry or remains unmatched, the least preferred outcome. Couples are matched together or both unmatched.
 
 Hospital $h$ can take $d$ if $d$ is already there, a seat is free, or $h$ ranks $d$ above a current doctor. A feasible matching is stable if none of the following blocks occurs.
 \begin{description}
@@ -108,7 +125,7 @@ If every instance on at most $n$ hospitals has a good choice, the one-seat conje
 \begin{proof}
 We give the reduction \cite{nv,wu,ata} to specify exactly which choices it permits. Keep zero capacities at zero and delete those hospitals and the entries using them. A deleted hospital cannot participate in a block.
 
-Let $A$ have one column per list entry and one row per applicant and hospital. A column has a one for its applicant and records the number of doctors sent to each hospital, with other entries zero. The bound $b$ is one for applicants and $q_h$ for hospitals. Applicants rank their columns by preference. Hospitals rank incident columns by the lowest-ranked doctor sent there, breaking ties between entries of the same couple in the couple's preference order.
+Let $A$ have one column per list entry and one row per applicant and hospital. A column has a one for its applicant and records the number of doctors sent to each hospital, with other entries zero. The bound $b$ is one for applicants and $q_h$ for hospitals. Applicants rank their columns by preference. Hospitals rank incident columns by the lowest-ranked doctor sent there, breaking ties between entries of the same couple in the couple's preference order. For example, if $(h,k)$ and $(k,h)$ occur on the same list, they give the same loads but send different doctors to $h$. Hospital $h$ uses its ranking of those doctors. If the two entries instead send the same doctor to $h$, the couple's order breaks the tie.
 
 Scarf's lemma gives an extreme point $x$ of $\{x\ge0:Ax\le b\}$ with a \emph{certificate} for each column $c$: a row $i$ with $A_{ic}>0$ and $(Ax)_i=b_i$ in which every incident column of positive weight ranks at least as high as $c$.
 
@@ -190,6 +207,11 @@ Use the initial weights without walking. Take the heavier option whenever possib
 
 For each tied agent cancel positions common to both options. Each critical hospital now appears in four positions counting multiplicity. Send half a unit per such position from each option to its hospital. Each option sends at most one unit and each critical hospital receives two. Bipartite flow integrality assigns two incident options to each critical hospital, each option assigned at most once. The two come from different agents since common positions were cancelled.
 
+Thus the flow network has the following capacities, with one arc for each incident option--hospital pair.
+\[
+ \text{source}\ \xrightarrow{\ 1\ }\ \text{option}\
+ \xrightarrow{\ 1\ }\ \text{critical hospital}\ \xrightarrow{\ 2\ }\ \text{sink}.
+\]
 Make each tied agent an edge joining the hospitals assigned to its two options, using one extra vertex for unassigned endpoints. Every critical vertex has degree two and no loop. The extra vertex has even degree by parity. Orient each component along an Euler circuit and select the option at each edge's head. At every critical hospital one assigned option is selected and the other declined. Both extremes are excluded.
 \end{proof}
 
@@ -273,7 +295,13 @@ Suppose each agent has at most two options and none is doubled. For any $n$ ther
 \begin{proof}
 Ignore fixed agents. Write $v_{j0},v_{j1}$ for the two options, $p_j$ for the weight on the second and $\xi_j=v_{j1}-v_{j0}$. At most four coordinates are nonzero, each $\pm1$, so $\beta_j=\xi_j/2$ has Euclidean norm at most one.
 
-Use the Gram--Schmidt walk \cite{walk} starting at $(2p_j-1)_j$. By Harshaw et al.\ \cite[Theorem 6.3 and Sections S3, S8.1]{har}, the resulting signs $z_j$ have means $2p_j-1$ and the covariance of $\sum_jz_j\beta_j$ is bounded above by the orthogonal projection onto the span of the $\beta_j$, hence by the identity. Select the second option for $z_j=1$, an event of probability $p_j$. The error vector is
+Start the Gram--Schmidt walk \cite{walk} at $(2p_j-1)_j$. By Harshaw et al.\ \cite[Theorem 6.3 and Sections S3, S8.1]{har}, the signs satisfy
+\[
+ \E z_j=2p_j-1,\qquad
+ \operatorname{Cov}\!\left(\sum_jz_j\beta_j\right)
+ \preceq P_{\operatorname{span}\{\beta_j\}}\preceq I,
+\]
+where $P$ denotes orthogonal projection. Select the second option for $z_j=1$, an event of probability $p_j$. The error vector is
 \[
  \sum_j\left(\frac{1+z_j}{2}-p_j\right)\xi_j
  =\sum_j(z_j-\E z_j)\beta_j.
@@ -293,12 +321,12 @@ Together with Proposition~\ref{pr} the conjecture would settle the one-seat ques
 By separation, the weight vector belongs to the convex hull of good choices exactly when, for every vector of option costs, the cheapest good choice costs at most the fractional assignment. At fixed target it suffices to test extreme points, since their lotteries can be mixed. The numerical experiment (\texttt{lottery\_test.py}) used random extreme points with three to six hospitals, three to six agents and two to four candidate options per agent, using zero, one or two seats. The middle columns count instances having at least one agent with three or more positive options and instances having a weight outside $\{0,1/2,1\}$, respectively.
 \begin{center}
 \begin{tabular}{lrrrr}\toprule
-Options & Instances & Three or more & Other weight & Failures\\\midrule
+Options & Instances & Three or more & Other weight & Excess residual\\\midrule
 No doubles & 30\,000 & 3\,680 & 7\,727 & 0\\
 Doubles allowed & 3\,000 & 413 & 1\,085 & 75\\\bottomrule
 \end{tabular}
 \end{center}
-These small tests leave large structured instances unexplored.
+We retained weights above $10^{-9}$ and minimized the $\ell_1$ discrepancy between the target weights and the marginals of a lottery on good choices. The final column counts optimal discrepancies above $10^{-6}$. All 33\,000 retained instances had a good choice and a successful lottery solver exit. The log separates unsuccessful initial feasibility solves from outcomes of the lottery test. This floating-point experiment leaves large structured instances unexplored.
 
 \paragraph{A conflict even without doubles.}
 At hospitals $0,1,2,3$ give four agents the following pairs of options, in order:
@@ -337,7 +365,7 @@ Now $z=2y-1$, hence $y\ge1/2$. If $y=1$, then $z=1$ and feasibility at $B_i,A_i$
 \]
 Either fullness at $A_i$ or equality $x=6/7$ forces the table's weights.
 
-In every group $x\le6/7$. The first choice of $b_i$ cannot be certified by its own row since $x<1$. A certificate at $A_i$ requires fullness, excluding the first case where $x+y+z<5/4$. If any group instead uses $R$ as certificate, its fourteen first-choice weights sum to twelve. Each must attain $6/7$. In either event every group has the displayed weights. The program \texttt{check\_unique.py} confirms this by going through all combinations of certificates.\qed
+In every group $x\le6/7$. The first choice of $b_i$ cannot be certified by its own row since $x<1$. A certificate at $A_i$ requires fullness, excluding the first case where $x+y+z<5/4$. If any group instead uses $R$ as certificate, its fourteen first-choice weights sum to twelve. Each must attain $6/7$. In either event every group has the displayed weights. The program \texttt{check\_unique.py} tests the certificate combinations numerically. An independent rational check in \texttt{check\_rational.py} uses the fact that fixing local certificates imposes tight rows and zero coordinates, hence selects a face of the local feasible polytope. Of its 22 vertices, just the displayed vertex qualifies without $R$. Allowing $R$ to certify the first choice of $b_i$ leaves four qualifying vertices, only one of which attains $x=6/7$.\qed
 
 \section{Computing the twelve-hospital bounds}\label{app:bounds}
 \begin{lemma}
@@ -384,10 +412,10 @@ $n$ & $r=0$ & $B\mid O$ & $r\ge1$ & $B\mid O$\\\midrule
 For example, the twelve-hospital row with two options gives $7/32+4/8+7/27=845/864$ under independent rounding. The other column gives $6/8+6/27=35/36$.
 
 \section*{Use of AI tools}
-The proofs, the programs and the text were written with AI systems (Claude, Anthropic, and ChatGPT, OpenAI) working under the author's direction. Both systems checked the arguments with their own programs. The author has read the paper but has not checked the proofs in detail, and it has not yet been reviewed by an outside mathematician. The author takes full responsibility for the content.
+The proofs, the programs and the text were written with AI systems (Claude, Anthropic, and ChatGPT, OpenAI) working under the author's direction. Both systems checked the arguments with their own programs. OpenAI Codex (GPT-6) checked the arguments, added independent rational calculations, separated solver outcomes in the lottery experiment and revised the text. The author has read the paper but has not checked the proofs in detail, and it has not yet been reviewed by an outside mathematician. The author takes full responsibility for the content.
 
 \section*{Programs}
-The program \texttt{check\_bounds.py} computes the tables of Appendix~\ref{app:bounds}, \texttt{check\_example.py} verifies the market of Section~\ref{sec:example} and its stable matching, and \texttt{check\_small.py} verifies the four-agent example of Section~\ref{sec:lot} and tests Lemma~\ref{risk} on a grid. These use exact rational arithmetic and only the standard library of Python. The enumeration of certificates in \texttt{check\_unique.py} and the random experiment in \texttt{lottery\_test.py}, which has fixed seeds, use floating point. All programs are available at \url{https://doi.org/10.5281/zenodo.25320511} and at \url{https://github.com/tonal-architect/one-seat-either-way}.
+The program \texttt{check\_bounds.py} computes the tables of Appendix~\ref{app:bounds}, \texttt{check\_example.py} verifies the market of Section~\ref{sec:example} and its stable matching, and \texttt{check\_small.py} verifies the four-agent example of Section~\ref{sec:lot} and tests Lemma~\ref{risk} on a grid. These use exact rational arithmetic and only the standard library of Python. The enumeration of certificates in \texttt{check\_unique.py} and the random experiment in \texttt{lottery\_test.py}, which has fixed seeds, use floating point. The independent program \texttt{check\_rational.py} enumerates local vertices and recomputes the small-market bounds by dynamic programming with rational numbers. The versioned files are available at \url{https://doi.org/10.5281/zenodo.25320509}.
 
 \begin{thebibliography}{12}
 \bibitem{ata} T. Atashbar, One extra seat is not enough: capacity expansion in matching markets with couples, Zenodo preprint, 11 December 2026, \url{https://doi.org/10.5281/zenodo.25105016}.

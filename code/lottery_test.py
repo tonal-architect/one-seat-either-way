@@ -19,7 +19,9 @@ def run(n, a, doubles, seed, cases):
         C = np.array(cols).T; g = np.array(grp); N = len(g); G = np.array([(g == j)*1 for j in range(a)])
         q = rng.random(N)**2; q /= (G@q)[g]; t = np.rint(C@q)
         r = linprog(rng.normal(size=N), A_eq=np.vstack([C, G]), b_eq=np.r_[t, np.ones(a)], bounds=(0, 1))
-        if r.status: continue
+        if r.status:
+            c['initial_status_%d' % r.status] += 1
+            continue
         p = r.x; sup = [np.where((g == j) & (p > 1e-9))[0] for j in range(a)]; m = max(map(len, sup))
         if m < 2: continue
         good = [x for x in itertools.product(*sup) if (abs(C[:, list(x)].sum(1)-t) <= 1).all()]
@@ -28,7 +30,14 @@ def run(n, a, doubles, seed, cases):
             M = np.zeros((N, len(good)))
             for i, x in enumerate(good): M[list(x), i] = 1
             f = linprog(np.r_[np.zeros(len(good)), np.ones(2*N)], A_eq=np.vstack([np.c_[M, np.eye(N), -np.eye(N)], np.r_[np.ones(len(good)), np.zeros(2*N)]]), b_eq=np.r_[p, 1])
-        if not good or f.status or f.fun > 1e-6: c['FAIL'] += 1
+        if not good:
+            c['empty_good_set'] += 1
+        elif f.status:
+            c['lottery_status_%d' % f.status] += 1
+        elif f.fun > 1e-6:
+            c['residual_above_tolerance'] += 1
+        else:
+            c['within_tolerance'] += 1
     return c
 if __name__ == '__main__':
     K = int(sys.argv[1]) if len(sys.argv) > 1 else 5000
